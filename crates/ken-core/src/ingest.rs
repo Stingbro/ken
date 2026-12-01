@@ -222,8 +222,8 @@ pub fn has_inbox(root: &Path) -> bool {
     root.join(RAW).is_dir()
 }
 
-/// Files in `Raw/`, oldest name first: every file there except dotfiles and
-/// an index page. Includes sources an older card still holds; see
+/// Files in `Raw/`, oldest name first: every file there except dotfiles, a
+/// README and a landing page. Includes sources an older card still holds; see
 /// [`waiting_new`].
 pub fn waiting(root: &Path) -> Vec<String> {
     let names: Vec<String> = fs::read_dir(root.join(RAW))
@@ -232,7 +232,7 @@ pub fn waiting(root: &Path) -> Vec<String> {
         .flatten()
         .filter(|e| e.path().is_file())
         .filter_map(|e| e.file_name().to_str().map(str::to_string))
-        .filter(|n| !n.starts_with('.') && !n.eq_ignore_ascii_case("index.md") && !n.eq_ignore_ascii_case("readme.md"))
+        .filter(|n| !n.starts_with('.') && !crate::landing::is_landing_name(n) && !n.eq_ignore_ascii_case("readme.md"))
         .collect();
     let split = |n: &str| n.rsplit_once('.').map(|(s, e)| (s.to_lowercase(), e.to_lowercase())).unwrap_or((n.to_lowercase(), String::new()));
     const MEDIA: [&str; 15] = ["mp4", "mov", "m4v", "avi", "m4a", "aac", "mp3", "wav", "flac", "ogg", "oga", "opus", "webm", "mkv", "wma"];
@@ -975,10 +975,11 @@ pub fn raw_target(root: &Path, name: &str) -> Result<std::path::PathBuf> {
         Some((s, e)) if !s.is_empty() => (s.to_string(), format!(".{e}")),
         _ => (name.to_string(), String::new()),
     };
-    // Raw's own README and Index are not sources, so a source by that name
-    // gets another.
-    let (name, stem) = if name.eq_ignore_ascii_case("readme.md") || name.eq_ignore_ascii_case("index.md") {
-        let s = format!("{stem} (source)");
+    // Raw's own README and landing page are not sources, so a source by
+    // that name gets another. One that begins `000 ` would still read as a
+    // landing page with words after it, so its words go in front.
+    let (name, stem) = if name.eq_ignore_ascii_case("readme.md") || crate::landing::is_landing_name(name) {
+        let s = if stem.starts_with("000 ") { format!("(source) {stem}") } else { format!("{stem} (source)") };
         (format!("{s}{ext}"), s)
     } else {
         (name.to_string(), stem)
@@ -1144,7 +1145,7 @@ fn may_propose(page: &str) -> bool {
         && !page.starts_with('/')
         && !OFF_LIMITS.iter().any(|p| page.starts_with(p))
         && !matches!(page, "START-HERE.md" | "CLAUDE.md" | "README.md" | LOG_PAGE | crate::raid::RAID_PAGE)
-        && !page.rsplit('/').next().is_some_and(|f| f.eq_ignore_ascii_case("index.md"))
+        && !crate::landing::is_landing(page)
 }
 
 /// A page in Rules (or, in the older layout, Ways-of-Working or
@@ -2175,17 +2176,18 @@ fn cite_page(page: &str, note_stem: &str) -> String {
     }
 }
 
-/// Add a new page to its section's index with one line (decision 2): a row
-/// of the index's `## Pages` table, else a list line at its end. Returns the
-/// index's path when it changed; None when the section has no index or it
-/// already links the page.
+/// Add a new page to its section's landing page with one line (decision 2):
+/// a row of the `## Pages` table there, else a list line at its end. The
+/// landing page is the section's `Index.md`, or its page named `000 …`
+/// ([`crate::landing::of_section`]). Returns its path when it changed; None
+/// when the section has none or it already links the page.
 pub fn add_to_index(root: &Path, page: &str, purpose: &str) -> Result<Option<String>> {
-    let Some((section, _)) = page.split_once('/') else { return Ok(None) };
-    let index = format!("{section}/Index.md");
+    let Some(index) = crate::landing::of_section(root, page) else { return Ok(None) };
     let path = root.join(&index);
     let Ok(text) = fs::read_to_string(&path) else { return Ok(None) };
     let name = note_stem(page);
-    if text.contains(&format!("[[{name}]]")) || text.contains(&format!("[[{name}|")) {
+    // `[[Page\|Name]]` is how a table cell writes a link with another name.
+    if [format!("[[{name}]]"), format!("[[{name}|"), format!("[[{name}\\|")].iter().any(|link| text.contains(link)) {
         return Ok(None);
     }
     let purpose = purpose.trim().replace(['|', '\n', '\r'], " ");
@@ -3347,6 +3349,17 @@ Ana: \"we ship on Friday\". Ben will fix the save bug.
         assert_eq!(fs::read_to_string(root.join("Design/Index.md")).unwrap(), "# Design\r\n\r\nNotes.\r\n\r\n- [[Saves]]: why regions\r\n");
         assert_eq!(add_to_index(root, "Current/Roadmap.md", "x").unwrap(), None, "no index, no line");
 
+        // The kit's landing pages: `000 <folder name>.md`.
+        fs::create_dir_all(root.join("Rules/030 Forms")).unwrap();
+        fs::write(root.join("Rules/000 Rules.md"), "# Rules\n\n## Pages\n\n| page | holds |\n|---|---|\n| [[010 Naming\\|Naming]] | how pages are named |\n").unwrap();
+        fs::write(root.join("Rules/030 Forms/000 Forms.md"), "# Forms\n").unwrap();
+        assert_eq!(add_to_index(root, "Rules/020 Review.md", "what a review checks").unwrap().as_deref(), Some("Rules/000 Rules.md"));
+        assert!(fs::read_to_string(root.join("Rules/000 Rules.md")).unwrap().ends_with("| [[010 Naming\\|Naming]] | how pages are named |\n| [[020 Review]] | what a review checks |\n"));
+        assert_eq!(add_to_index(root, "Rules/010 Naming.md", "again").unwrap(), None, "a table link with another name counts");
+        assert_eq!(add_to_index(root, "Rules/030 Forms/010 Web Form.md", "the fields").unwrap().as_deref(), Some("Rules/000 Rules.md"), "the section's, not the folder's");
+        assert_eq!(fs::read_to_string(root.join("Rules/030 Forms/000 Forms.md")).unwrap(), "# Forms\n");
+        assert_eq!(add_to_index(root, "Rules/000 Rules.md", "the rules").unwrap(), None, "never itself");
+
         assert_eq!(append_log(root, "2026-09-24", "ingest", "Standup  -\n2026-09-24").unwrap(), LOG_PAGE);
         append_log(root, "2026-09-25", "ingest", "Review").unwrap();
         assert_eq!(fs::read_to_string(root.join(LOG_PAGE)).unwrap(), "# Log\n\n## [2026-09-24] ingest | Standup - 2026-09-24\n\n## [2026-09-25] ingest | Review\n");
@@ -3915,6 +3928,9 @@ Ana: \"we ship on Friday\". Ben will fix the save bug.
         fs::write(&first, "x").unwrap();
         assert_eq!(raw_target(d.path(), "../../notes.txt").unwrap(), d.path().join(RAW).join("notes (2).txt"), "a name only, numbered");
         assert_eq!(raw_target(d.path(), "README.md").unwrap(), d.path().join(RAW).join("README (source).md"));
+        assert_eq!(raw_target(d.path(), "index.md").unwrap(), d.path().join(RAW).join("index (source).md"));
+        assert_eq!(raw_target(d.path(), "000 Notes.md").unwrap(), d.path().join(RAW).join("(source) 000 Notes.md"), "a name that would read as Raw's landing page");
+        assert!(!may_propose("Design/000 Design.md") && !may_propose("Design/Index.md") && may_propose("Design/010 Saves.md"));
         assert!(raw_target(d.path(), "..").is_err());
     }
 }

@@ -80,8 +80,8 @@ const PLACES: &[(Section, &[&str])] = &[
 ];
 
 /// Pages at the wiki's top that stay where they are: the entry point, the
-/// brief, the log, a README.
-const STAYS: &[&str] = &["start-here.md", "claude.md", "agents.md", "log.md", "readme.md", "index.md"];
+/// brief, the log, a README. A landing page there stays too.
+const STAYS: &[&str] = &["start-here.md", "claude.md", "agents.md", "log.md", "readme.md"];
 
 /// Folders a wiki never maps: Ken's own, the templates, the tickets, a
 /// vault's settings.
@@ -141,7 +141,7 @@ pub fn place(rel: &str) -> Option<Move> {
     }
     let parts: Vec<&str> = rel.split('/').collect();
     let (file, dirs) = parts.split_last()?;
-    if dirs.is_empty() && STAYS.contains(&file.to_ascii_lowercase().as_str()) {
+    if dirs.is_empty() && (STAYS.contains(&file.to_ascii_lowercase().as_str()) || crate::landing::is_landing_name(file)) {
         return None;
     }
     if dirs.iter().any(|d| SKIPPED_DIRS.contains(&d.to_ascii_lowercase().as_str())) {

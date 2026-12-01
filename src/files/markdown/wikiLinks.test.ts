@@ -27,6 +27,7 @@ const files = [
 describe("wiki links", () => {
   it("a bare name is the page of that name, in the linking page's folder first", () => {
     expect(resolveWikiLink("Project", "Current/Index.md", files)).toBe("Current/Project.md");
+    expect(resolveWikiLink("Project\\|the product", "Current/Index.md", files)).toBe("Current/Project.md");
     expect(resolveWikiLink("team|the team", "START-HERE.md", files)).toBe("Current/Team.md");
     expect(resolveWikiLink("Index", "Research/Ingestion/Index.md", files)).toBe("Research/Ingestion/Index.md");
     expect(resolveWikiLink("Index#Pages", "START-HERE.md", files)).toBe("Current/Index.md");

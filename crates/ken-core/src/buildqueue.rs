@@ -121,11 +121,11 @@ pub fn source_of(name: &str, db: &Db) -> Result<Source> {
     Ok(Source { name: name.to_string(), files })
 }
 
-/// A README, index or overview page: the broadest file a folder has.
+/// A README, landing page or overview page: the broadest file a folder has.
 fn is_lead(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase();
     let stem = name.split('.').next().unwrap_or("");
-    matches!(stem, "readme" | "index" | "overview" | "start-here" | "architecture" | "claude" | "agents")
+    crate::landing::is_landing_name(&name) || matches!(stem, "readme" | "overview" | "start-here" | "architecture" | "claude" | "agents")
 }
 
 /// The order broad to fine: nearer the top first; at one depth a README or

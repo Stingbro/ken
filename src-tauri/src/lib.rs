@@ -7563,7 +7563,8 @@ fn page_title(root: &std::path::Path, rel: &str) -> String {
         .unwrap_or_else(|| rel.rsplit('/').next().unwrap_or(rel).trim_end_matches(".md").to_string())
 }
 
-/// The `.md` pages directly in `dir` of `root`, titled, the copy template a
+/// The `.md` pages directly in `dir` of `root`, titled, its landing page and
+/// the copy template a
 /// wiki laid down before the 2026-10 template kept among its rules
 /// (`RULE.md`) left out.
 fn pages_in(root: &std::path::Path, dir: &str) -> Vec<PageDto> {
@@ -7573,7 +7574,7 @@ fn pages_in(root: &std::path::Path, dir: &str) -> Vec<PageDto> {
         .flatten()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().to_string();
-            (name.ends_with(".md") && name != "RULE.md" && name != "Index.md").then(|| format!("{dir}/{name}"))
+            (name.ends_with(".md") && name != "RULE.md" && !ken_core::landing::is_landing_name(&name)).then(|| format!("{dir}/{name}"))
         })
         .map(|path| PageDto { title: page_title(root, &path), path })
         .collect();

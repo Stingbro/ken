@@ -808,7 +808,7 @@ pub fn parse_ticket(rel_path: &str, raw: &str) -> Ticket {
 fn is_ticket_file_name(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     let Some(stem) = lower.strip_suffix(".md") else { return false };
-    !matches!(stem, "readme" | "index" | "template" | "_template" | "rule" | "rules")
+    !crate::landing::is_landing_name(name) && !matches!(stem, "readme" | "template" | "_template" | "rule" | "rules")
 }
 
 /// Is `rel_path` (inside a repo) a ticket file: `tickets/<ID>.md` or
@@ -1384,6 +1384,7 @@ mod tests {
         assert!(!is_ticket_path("tickets/a/b/ATT-014.md"));
         assert!(!is_ticket_path("docs/tickets/ATT-014.md"));
         assert!(!is_ticket_path("tickets/README.md"));
+        assert!(!is_ticket_path("tickets/Index.md") && !is_ticket_path("tickets/000 Tickets.md"), "the folder's landing page is no ticket");
         let dir = tempdir().unwrap();
         let t = dir.path().join("tickets");
         fs::create_dir_all(t.join("q4/deeper")).unwrap();
@@ -1391,6 +1392,7 @@ mod tests {
         fs::write(t.join("q4/ATT-1.md"), "---\nid: ATT-1\n---\n").unwrap();
         fs::write(t.join("q4/deeper/ATT-3.md"), "---\nid: ATT-3\n---\n").unwrap();
         fs::write(t.join("README.md"), "# Tickets\n").unwrap();
+        fs::write(t.join("000 Tickets.md"), "# Tickets\n").unwrap();
         fs::write(t.join("notes.txt"), "x").unwrap();
         let found: Vec<(String, String)> = scan_tickets(dir.path()).into_iter().map(|t| (t.id, t.rel_path)).collect();
         assert_eq!(

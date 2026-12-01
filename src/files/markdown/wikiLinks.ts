@@ -16,7 +16,8 @@ const LINK = /\[\[([^\]\n]+?)\]\]/g;
  *  linking page's folder first, then the shortest path; a path is matched
  *  from the repo's root, then from the linking page's folder. */
 export function resolveWikiLink(target: string, fromPath: string, files: string[]): string | null {
-  const name = target.split("|")[0].split("#")[0].trim().replace(/\\/g, "/");
+  // In a table cell the bar is escaped (`[[Name\|label]]`): that backslash is no part of the name.
+  const name = target.split("|")[0].split("#")[0].trim().replace(/\\+$/, "").trim().replace(/\\/g, "/");
   if (!name) return null;
   const pages = files.filter((f) => /\.(md|markdown)$/i.test(f));
   const lower = (s: string) => s.toLowerCase();

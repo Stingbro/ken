@@ -371,15 +371,16 @@ pub fn read_commits(db: &mut Db, root: &Path, repos: &[(String, PathBuf)]) -> Re
 // Topic tags, at write time only
 // ---------------------------------------------------------------------
 
-/// A page worth tagging: Markdown, not an index, the log, the brief or a
-/// template.
+/// A page worth tagging: Markdown, not a landing page, the log, the brief or
+/// a template.
 pub fn may_be_tagged(path: &str) -> bool {
     if !crate::chunker::is_markdown(path) {
         return false;
     }
     let lower = path.to_ascii_lowercase();
     let name = lower.rsplit('/').next().unwrap_or(&lower);
-    !["index.md", "log.md", "start-here.md", "claude.md", "agents.md"].contains(&name)
+    !["log.md", "start-here.md", "claude.md", "agents.md"].contains(&name)
+        && !crate::landing::is_landing_name(name)
         && !lower.starts_with("templates/")
         && !lower.starts_with(".ken/")
 }

@@ -132,8 +132,9 @@ pub fn is_template(path: &str) -> bool {
 /// How [`extract`] reads links. Raise it whenever a change would read a
 /// page's links differently: the index reads every stored page's links
 /// again on its next open (`Db::backfill_page_links`). 2: every `%XX`
-/// escape in a Markdown link is decoded.
-pub const LINKS_VERSION: u32 = 2;
+/// escape in a Markdown link is decoded. 3: a link in a table cell, its
+/// bar escaped (`[[Page\|Name]]`), names the page.
+pub const LINKS_VERSION: u32 = 3;
 
 /// The links on the page at `from` (its repo-relative path), code and
 /// template placeholders stripped.
@@ -145,13 +146,15 @@ pub fn extract(from: &str, text: &str) -> Vec<Link> {
             out.push(l);
         }
     };
-    // [[Target]], [[Target|label]], [[Target#heading]], ![[embed]]
+    // [[Target]], [[Target|label]], [[Target#heading]], ![[embed]]. In a
+    // table cell the bar is escaped, `[[Target\|label]]`, and the
+    // backslash is no part of the name.
     let mut rest = body.as_str();
     while let Some(start) = rest.find("[[") {
         let after = &rest[start + 2..];
         let Some(end) = after.find("]]") else { break };
         let inner = &after[..end];
-        let name = inner.split(['|', '#']).next().unwrap_or("").trim();
+        let name = inner.split(['|', '#']).next().unwrap_or("").trim().trim_end_matches('\\').trim_end();
         // A template placeholder (`[[{{ingested note}}]]`, `[[<a page>]]`)
         // is not a link.
         let placeholder = name.contains("{{") || (name.starts_with('<') && name.ends_with('>'));
@@ -494,6 +497,15 @@ mod tests {
         let no_md = Link { kind: LinkKind::Name, target: "design/saving".into() };
         assert_eq!(r.resolve(&no_md), vec![pages[1].clone()], "a path, without .md and in any case");
         assert!(is_template("Templates/Rule.md") && !is_template("Design/Templates.md"));
+    }
+
+    #[test]
+    fn a_table_cell_link_with_an_escaped_bar_names_its_page() {
+        let text = "| page | holds |\n|---|---|\n| [[010 Web Form\\|Web Form]] | the fields |\n| [[Kinds/000 Kinds\\|Work Kinds]] | the kinds |\n";
+        assert_eq!(
+            extract("Design/000 Design.md", text),
+            vec![Link { kind: LinkKind::Name, target: "010 Web Form".into() }, Link { kind: LinkKind::Name, target: "Kinds/000 Kinds".into() }]
+        );
     }
 
     #[test]

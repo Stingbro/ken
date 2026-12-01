@@ -60,7 +60,7 @@ const AFTER_EDIT_PAGES: usize = 12;
 const QUEUE: &str = "lint_queue";
 const WEEKLY_AT: &str = "lint_weekly_at";
 
-/// Pages that are not orphans when nothing links to them: indexes, the
+/// Pages that are not orphans when nothing links to them: landing pages, the
 /// entry point, the log and the brief, the decisions log, notes, tickets,
 /// templates and Ken's own files.
 fn may_be_orphan(path: &str) -> bool {
@@ -69,7 +69,7 @@ fn may_be_orphan(path: &str) -> bool {
     }
     let lower = path.to_ascii_lowercase();
     let name = lower.rsplit('/').next().unwrap_or(&lower);
-    if ["index.md", "readme.md", "start-here.md", "log.md", "claude.md", "agents.md", "decisions.md"].contains(&name) {
+    if crate::landing::is_landing_name(name) || ["readme.md", "start-here.md", "log.md", "claude.md", "agents.md", "decisions.md"].contains(&name) {
         return false;
     }
     let folders = ["tickets/", "inbox/", "ingested/", "ingestion/", "notes/", "templates/", ".ken/", "_meta/"];

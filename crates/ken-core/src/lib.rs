@@ -33,6 +33,7 @@ pub mod import;
 pub mod ingest;
 pub mod kenignore;
 pub mod knowledge_settings;
+pub mod landing;
 pub mod links;
 pub mod lint;
 pub mod local_llm;

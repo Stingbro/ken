@@ -72,9 +72,10 @@ pub struct Covered {
 }
 
 /// Pages that are templates for people to copy keep their placeholders,
-/// dates included. The blanks all live in `Templates/`; its index is a page.
+/// dates included. The blanks all live in `Templates/`; its landing page is
+/// a page.
 pub(crate) fn is_copy_template(path: &str) -> bool {
-    path.starts_with("Templates/") && path != "Templates/Index.md"
+    path.starts_with("Templates/") && !crate::landing::is_landing(path)
 }
 
 /// A ticket key from the workspace's name: the initials of its words when it
