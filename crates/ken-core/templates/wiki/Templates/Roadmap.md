@@ -10,7 +10,7 @@ sources:
 
 # Roadmap
 
-What's next, and when is it due? Here are the milestones ahead, next first, and the ones reached. Ingest keeps it current when a note changes a milestone. Not here: what's built now → [[Feature Status]]; what might get in the way → [[RAID]].
+What's next, and when is it due? Here are the milestones ahead, next first, and the ones reached. Ingest keeps it current when a note changes a milestone. Not here: what's built now → [[Feature-Status|Feature Status]]; what might get in the way → [[RAID]].
 
 [[#Upcoming]] · [[#Reached]]
 

@@ -61,7 +61,7 @@ const QUEUE: &str = "lint_queue";
 const WEEKLY_AT: &str = "lint_weekly_at";
 
 /// Pages that are not orphans when nothing links to them: landing pages, the
-/// entry point, the log and the brief, the decisions log, notes, tickets,
+/// entry point, session zero, the log and the brief, the decisions log, notes, tickets,
 /// templates and Ken's own files.
 fn may_be_orphan(path: &str) -> bool {
     if !crate::chunker::is_markdown(path) {
@@ -69,10 +69,10 @@ fn may_be_orphan(path: &str) -> bool {
     }
     let lower = path.to_ascii_lowercase();
     let name = lower.rsplit('/').next().unwrap_or(&lower);
-    if crate::landing::is_landing_name(name) || ["readme.md", "start-here.md", "log.md", "claude.md", "agents.md", "decisions.md"].contains(&name) {
+    if crate::landing::is_landing_name(name) || ["readme.md", "start-here.md", "session-zero.md", "log.md", "claude.md", "agents.md", "decisions.md"].contains(&name) {
         return false;
     }
-    let folders = ["tickets/", "inbox/", "ingested/", "ingestion/", "notes/", "templates/", ".ken/", "_meta/"];
+    let folders = ["tickets/", "inbox/", "ingested/", "ingestion/", "notes/", "templates/", ".ken/", "_meta/", "_tools/"];
     !folders.iter().any(|f| lower.starts_with(f) || lower.contains(&format!("/{f}")))
 }
 

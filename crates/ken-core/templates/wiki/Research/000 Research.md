@@ -8,7 +8,7 @@ updated: {{date}}
 
 # Research
 
-Has a past session already answered your question? What past sessions found is here, each dated, along with the Ingestion inbox. Not here: what's true now → [[Current]]; a ruling → the decisions log.
+Has a past session already answered your question? What past sessions found is here, each dated, along with the Ingestion inbox. Not here: what's true now → [[000 Current|Current]]; a ruling → the decisions log.
 
 [[#Folders]] · [[#Belongs Here]]
 
@@ -17,7 +17,7 @@ Has a past session already answered your question? What past sessions found is h
 | folder | holds |
 |---|---|
 | `Findings/` | one dated page per question a session or spike answered · written from `Templates/Finding.md` |
-| `Ingestion/` | the inbox for meetings, recordings, documents and notes · [[Ingestion]] |
+| `Ingestion/` | the inbox for meetings, recordings, documents and notes · [[000 Ingestion|Ingestion]] |
 
 ## Belongs Here
 

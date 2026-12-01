@@ -11,7 +11,7 @@ present: [{{who was there}}]
 
 # {{What It Was}} {{date}}
 
-Here's what {{the source}} said, written up as evidence at {{date}}. Cite it, and don't read it as current rules. Not here: what's true now → [[Current]]; a ruling once it's confirmed → the decisions log.
+Here's what {{the source}} said, written up as evidence at {{date}}. Cite it, and don't read it as current rules. Not here: what's true now → [[000 Current|Current]]; a ruling once it's confirmed → the decisions log.
 
 Source: `{{source file}}` ({{length: turns, minutes or pages}}). {{Where it ends, if it ends early.}}
 

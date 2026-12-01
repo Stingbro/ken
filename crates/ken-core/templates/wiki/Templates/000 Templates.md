@@ -8,7 +8,7 @@ updated: {{date}}
 
 # Templates
 
-Starting a new page? Here are the blanks you copy it from, and where each copy goes. A page is made from its blank the first time something writes it, so the library never holds a page of placeholders. Not here: the pages every library has from set-up → [[Start Here]].
+Starting a new page? Here are the blanks you copy it from, and where each copy goes. A page is made from its blank the first time something writes it, so the library never holds a page of placeholders. Not here: the pages every library has from set-up → [[START-HERE|Start Here]].
 
 [[#Blanks]]
 
@@ -18,7 +18,9 @@ Starting a new page? Here are the blanks you copy it from, and where each copy g
 |---|---|---|
 | `Rule.md` | `Rules/{{The Rule as a Sentence}}.md` | rule |
 | `Component-Library.md` | `Rules/Component-Library.md` | component library · a person copies it |
+| `Service.md` | `Rules/Service.md` | back-end service · a person copies it |
 | `Design-Note.md` | `Design/{{Question}}.md` | design question |
+| `System.md` | `Design/Systems/{{010}} {{System}}.md` | system a ticket can name · it becomes `000 {{System}}.md`, the landing page, once the system is a folder |
 | `Roadmap.md` | `Current/Roadmap.md` | library |
 | `Feature-Status.md` | `Current/Feature-Status.md` | code project |
 | `How-to.md` | `Reference/{{How to Do the Thing}}.md` | task or runbook |
@@ -31,6 +33,6 @@ A copy isn't done until:
 
 - it keeps every frontmatter key
 - it fills every `{{placeholder}}` or deletes its row
-- it's linked from its section's index
+- it's linked from its folder's landing page
 
 If a page type keeps recurring (a stakeholder, say, or a deliverable outline), it gets its own blank when the team needs one. That blank carries `type:` and the fields every page of that type has to fill, one `key: value` per line.

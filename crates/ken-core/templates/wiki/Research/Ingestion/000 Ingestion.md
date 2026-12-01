@@ -8,7 +8,7 @@ updated: {{date}}
 
 # Ingestion
 
-A meeting ends, a recording lands or someone pastes in notes, and none of it is in the library yet. It comes into this inbox first: meeting transcripts, recordings, design sessions, documents, exports and pasted notes. Not here: what's true now → [[Current]]; a ruling once it's confirmed → the decisions log; a dated finding from a session → [[Research]].
+A meeting ends, a recording lands or someone pastes in notes, and none of it is in the library yet. It comes into this inbox first: meeting transcripts, recordings, design sessions, documents, exports and pasted notes. Not here: what's true now → [[000 Current|Current]]; a ruling once it's confirmed → the decisions log; a dated finding from a session → [[000 Research|Research]].
 
 [[#Folders]] · [[#Workflow]]
 

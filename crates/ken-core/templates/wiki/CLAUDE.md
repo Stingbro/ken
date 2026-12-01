@@ -1,6 +1,6 @@
 # {{wiki_repo}}
 
-You're in the {{workspace_name}} knowledge base. Start at `START-HERE.md`.
+You're in the {{workspace_name}} knowledge base. Start at `START-HERE.md`. A library that's still blank starts with `SESSION-ZERO.md`.
 
 This file loads into every session, so it holds the short form of every rule and how to work in this library. The full rules are in `Rules/`. When the two disagree, this file wins and the rule's page gets fixed the same day.
 
@@ -12,18 +12,37 @@ A library kept for the project, beside the code. **The code is the truth about h
 |---|---|
 | `Rules/` | how the team works and the conventions it holds itself to, one rule per page · binding |
 | `Decisions/DECISIONS.md` | every ruling, added and never edited · binding until superseded |
-| `Design/` | what we chose to build, and why we turned down the alternative |
+| `Design/` | what we chose to build, and why we turned down the alternative · `Systems/`, one page per system a ticket can name |
 | `Current/` | what's true now: the project, the roadmap, feature status · rewritten in place, never appended to |
 | `Current/RAID.md` | the risks and issues, `## R-001 · date · title` then `status:`, `owner:` and `sources:` · an entry gets the next number, then its status changes in place |
 | `Reference/` | the vocabulary, how-tos, where things live · `Platform/`, one page per dependency we build on |
 | `Research/` | dated findings · `Ingestion/Raw/` is the inbox and `Ingestion/Ingested/` holds the notes · evidence from its date |
 | `tickets/` | the work in flight and the work done |
 | `Templates/` | the blanks a new page is copied from |
+| `_tools/` | `wiki.py`, the commands for walking, filtering and checking this library |
 | `log.md` | one dated line per ingest, drift run and lint pass |
+
+## Shape and Names
+
+- **A folder is one subject, and it opens with its landing page,** `000 <folder name>.md`, which says what the subject is and links down to each part.
+- **A folder you add, or a page with a reading order, gets three digits in front,** stepping by ten: `010 Web Form.md`. The folders the method names keep their plain names.
+- **A link names the file and shows the plain name:** `[[010 Web Form|Web Form]]`. A rename rewrites the links to the page in the same change.
+- **Dated evidence starts with its date.** Nothing carries a version in its name, because git keeps the history and a replaced page moves to `Archive/`.
+- **Split a page past 400 lines and a folder past 40 pages.** `python _tools/wiki.py check` lists both. `Rules/Shape and Naming.md` has the rest.
+
+## Finding Things
+
+Walk the links before you search. `_tools/wiki.py` does each step below from the shell and prints paths with line numbers. It needs no index, so it works whether or not Ken is running.
+
+1. **Work on a ticket starts with `reading <id>`.** It lists what to read, in order: the pages every ticket reads, then the pages for this ticket's kind and system, its parent, and the pages its body links.
+2. **A question starts at a landing page.** `map` shows the sections. `open <page>` prints a page's summary, headings and links, and `walk <page>` follows the links down. Read the one section you need with `open "<page>#<heading>"`. Don't read a long page from top to bottom.
+3. **Filter tickets by their fields.** `tickets -p P0,P1 --since 30d` and `tickets --count-by status` say what's open without opening a ticket, and `ticket <id>` prints one.
+4. **Look a ruling up** by id or by its words with `ruling`, and a status row with `rows <page> <words>`.
+5. **Search after the walk.** `find <words>` ranks the binding pages first. Ken's search finds a page by meaning when Ken is running. A plain text search is the last step.
 
 ## Answering
 
-- **Search first, with Ken's tools.** For code, use the code index (definition, usages, outline, imports) before grep, and read the lines around a hit. Don't read a long file from top to bottom. To find out why code changed, read its git history.
+- **In code, use Ken's code index** (definition, usages, outline, imports) before grep when Ken is running, and read the lines around a hit. To find out why code changed, read its git history.
 - **A ruling is settled.** Don't reopen it in an answer. When the code doesn't match it, say so and cite both.
 - **The code wins on what was built.** A page, ticket or plan says what was intended. When it disagrees with the code, say so and cite both.
 - **An empty search proves nothing.** Check `Reference/Vocabulary.md` for the other word, then read the repos directly before you say something isn't there, and say where you looked.
@@ -32,7 +51,7 @@ A library kept for the project, beside the code. **The code is the truth about h
 
 ## Ingesting
 
-A source dropped in `Research/Ingestion/Raw/` becomes a dated note in `Ingested/`, and the source moves beside it. The pages it changes get updated one section at a time, citing the note, and a new page joins its section's index.
+A source dropped in `Research/Ingestion/Raw/` becomes a dated note in `Ingested/`, and the source moves beside it. The pages it changes get updated one section at a time, citing the note, and a new page joins its folder's landing page (the nearest one above it when its own folder has none).
 
 - What it contradicts, in a page, a ruling, a ticket or the code, gets named and becomes a finding. So does each question it leaves open.
 - A ruling waits for one confirm into the decisions log, and a risk or issue for one confirm into `Current/RAID.md`. An action becomes a proposed ticket.

@@ -10,7 +10,7 @@ sources:
 
 # Feature Status
 
-Is it built? Each feature gets one row here, so that question gets answered here first. Not here: why it was built this way → [[Design]]; what's planned → [[Roadmap]].
+Is it built? Each feature gets one row here, so that question gets answered here first. Not here: why it was built this way → [[000 Design|Design]]; what's planned → [[Roadmap]].
 
 A change that lands or retires a feature updates its row in the same branch. Drift measures the code in this page's `sources:`, so list there every file the evidence column cites.
 

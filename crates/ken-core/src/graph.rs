@@ -379,7 +379,7 @@ pub fn may_be_tagged(path: &str) -> bool {
     }
     let lower = path.to_ascii_lowercase();
     let name = lower.rsplit('/').next().unwrap_or(&lower);
-    !["log.md", "start-here.md", "claude.md", "agents.md"].contains(&name)
+    !["log.md", "start-here.md", "session-zero.md", "claude.md", "agents.md"].contains(&name)
         && !crate::landing::is_landing_name(name)
         && !lower.starts_with("templates/")
         && !lower.starts_with(".ken/")

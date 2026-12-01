@@ -27,22 +27,25 @@ pub const TEMPLATE: &[(&str, &str)] = template![
     ".ken/knowledge.json",
     "CLAUDE.md",
     "START-HERE.md",
+    "SESSION-ZERO.md",
     "log.md",
-    "Current/Index.md",
+    "Current/000 Current.md",
     "Current/Project.md",
     "Current/RAID.md",
     "Decisions/DECISIONS.md",
-    "Design/Index.md",
-    "Reference/Index.md",
+    "Design/000 Design.md",
+    "Design/Systems/000 Systems.md",
+    "Reference/000 Reference.md",
     "Reference/Platform/.gitkeep",
     "Reference/Vocabulary.md",
-    "Research/Index.md",
-    "Research/Ingestion/Index.md",
+    "Research/000 Research.md",
+    "Research/Ingestion/000 Ingestion.md",
     "Research/Ingestion/Ingested/.gitkeep",
     "Research/Findings/.gitkeep",
     "Research/Ingestion/Raw/.gitkeep",
-    "Rules/Index.md",
-    "Templates/Index.md",
+    "Rules/000 Rules.md",
+    "Rules/Shape and Naming.md",
+    "Templates/000 Templates.md",
     "Templates/Component-Library.md",
     "Templates/Design-Note.md",
     "Templates/Feature-Status.md",
@@ -52,8 +55,12 @@ pub const TEMPLATE: &[(&str, &str)] = template![
     "Templates/Platform.md",
     "Templates/Roadmap.md",
     "Templates/Rule.md",
+    "Templates/Service.md",
+    "Templates/System.md",
     "Templates/Ticket.md",
-    "tickets/README.md",
+    "_tools/README.md",
+    "_tools/wiki.py",
+    "tickets/000 Tickets.md",
 ];
 
 /// Where the settings live in a knowledge base.
@@ -147,6 +154,11 @@ fn knowledge_repos(wiki: &str, repos: &[Covered]) -> String {
 
 /// One template file with what Ken knows filled in.
 pub fn fill(path: &str, text: &str, workspace: &str, wiki: &str, repos: &[Covered], today: &str) -> String {
+    // The library's own tools are code: `wiki.py` names the placeholders in
+    // its own `init`, so filling them here would rewrite the script.
+    if path.starts_with("_tools/") {
+        return text.to_string();
+    }
     let key = ticket_key(workspace);
     let mut t = text.replace("{{KEY}}", &key);
     if path == KNOWLEDGE_FILE {
@@ -221,6 +233,18 @@ pub fn create(dir: &Path, workspace: &str, repos: &[Covered], today: &str) -> Re
     git_commit_new(dir, &paths, &format!("Start the {workspace} knowledge base from Ken's template"))
 }
 
+/// A landing page of the template that the knowledge base at `dir` already
+/// has under its older name: the folder's `Index.md`, or `tickets/README.md`.
+/// A library laid down before the `000 <folder name>.md` names keeps the
+/// pages it has, and gets no second landing page beside them.
+fn has_its_landing_page(dir: &Path, path: &str) -> bool {
+    if !crate::landing::is_landing(path) {
+        return false;
+    }
+    let folder = path.rsplit_once('/').map(|(d, _)| d).unwrap_or("");
+    crate::landing::of_folder(dir, folder).is_some() || (folder == "tickets" && dir.join("tickets/README.md").is_file())
+}
+
 /// Overlay Ken's structure on an existing wiki at `dir` (decision 32, step
 /// 2): every template file it lacks is laid down with what Ken knows filled
 /// in, and nothing it has is written, moved or deleted. The folder becomes a
@@ -236,7 +260,7 @@ pub fn overlay(dir: &Path, name: &str, repos: &[Covered], today: &str) -> Result
     let mut added = Vec::new();
     for (path, text) in TEMPLATE {
         let dest = dir.join(path);
-        if dest.exists() {
+        if dest.exists() || has_its_landing_page(dir, path) {
             continue;
         }
         if let Some(parent) = dest.parent() {
@@ -290,7 +314,9 @@ pub fn template_gaps(dir: &Path, name: &str, today: &str) -> Vec<TemplateGap> {
         }
         let dest = dir.join(path);
         let Ok(have) = fs::read_to_string(&dest) else {
-            out.push(TemplateGap { path: path.to_string(), state: "missing".into(), diff: Vec::new() });
+            if !has_its_landing_page(dir, path) {
+                out.push(TemplateGap { path: path.to_string(), state: "missing".into(), diff: Vec::new() });
+            }
             continue;
         };
         if !ken_owned(path) {
@@ -325,7 +351,7 @@ pub fn add_missing(dir: &Path, name: &str, paths: &[String], today: &str) -> Res
     let mut added = Vec::new();
     for (path, text) in TEMPLATE.iter().filter(|(p, _)| paths.iter().any(|x| x == p)) {
         let dest = dir.join(path);
-        if dest.exists() {
+        if dest.exists() || has_its_landing_page(dir, path) {
             continue;
         }
         if let Some(parent) = dest.parent() {
@@ -439,6 +465,10 @@ pub(crate) mod tests {
         let text = "---\nupdated: {{date}}\n---\n";
         assert_eq!(fill("Current/Project.md", text, "T", "W", &[], "2026-09-25"), "---\nupdated: 2026-09-25\n---\n");
         assert_eq!(fill("Templates/How-to.md", text, "T", "W", &[], "2026-09-25"), text, "a template to copy keeps its placeholders");
+        let script = "fills = {\"{{workspace_name}}\": name, \"{{wiki_repo}}\": repo, \"{{KEY}}\": key}
+# updated: {{date}}
+";
+        assert_eq!(fill("_tools/wiki.py", script, "T", "W", &[], "2026-09-25"), script, "the library's tools are laid down byte for byte");
     }
 
     #[test]
@@ -451,6 +481,8 @@ pub(crate) mod tests {
         }
         assert!(dir.join(".git").exists());
         assert!(fs::read_to_string(dir.join("CLAUDE.md")).unwrap().starts_with("# Realms-Wiki"));
+        let script = TEMPLATE.iter().find(|(p, _)| *p == "_tools/wiki.py").unwrap().1;
+        assert!(script.contains("{{KEY}}") && fs::read_to_string(dir.join("_tools/wiki.py")).unwrap() == script, "wiki.py keeps the placeholders its own init fills");
         assert!(create(&dir, "Realms", &repos(), "2026-09-25").is_err(), "never writes over a folder with files");
     }
 
@@ -475,5 +507,25 @@ pub(crate) mod tests {
         let added = add_missing(&dir, "Realms", &["Templates/Rule.md".into(), "Templates/How-to.md".into()], "2026-09-25").unwrap();
         assert_eq!(added, vec!["Templates/Rule.md"], "an out-of-date file is reported, never overwritten");
         assert_eq!(fs::read_to_string(dir.join("Templates/How-to.md")).unwrap(), "# An older blank\n");
+    }
+
+    #[test]
+    fn a_library_with_the_older_landing_pages_gets_no_second_ones() {
+        let d = tempfile::tempdir().unwrap();
+        let dir = d.path().join("Realms-Wiki");
+        create(&dir, "Realms", &[], "2026-09-25").unwrap();
+        // As a library laid down before 2026-11-30 has them.
+        fs::rename(dir.join("Design/000 Design.md"), dir.join("Design/Index.md")).unwrap();
+        fs::rename(dir.join("Templates/000 Templates.md"), dir.join("Templates/Index.md")).unwrap();
+        fs::rename(dir.join("tickets/000 Tickets.md"), dir.join("tickets/README.md")).unwrap();
+        fs::remove_file(dir.join("Rules/000 Rules.md")).unwrap();
+
+        let missing: Vec<String> = template_gaps(&dir, "Realms", "2026-09-25").into_iter().filter(|g| g.state == "missing").map(|g| g.path).collect();
+        assert_eq!(missing, vec!["Rules/000 Rules.md"], "only the folder with no landing page at all");
+        let asked: Vec<String> = ["Design/000 Design.md", "tickets/000 Tickets.md", "Rules/000 Rules.md"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(add_missing(&dir, "Realms", &asked, "2026-09-25").unwrap(), vec!["Rules/000 Rules.md"]);
+        fs::remove_file(dir.join("Rules/000 Rules.md")).unwrap();
+        assert_eq!(overlay(&dir, "Realms", &[], "2026-09-25").unwrap(), vec!["Rules/000 Rules.md"]);
+        assert!(!dir.join("Design/000 Design.md").exists() && !dir.join("tickets/000 Tickets.md").exists() && !dir.join("Templates/000 Templates.md").exists());
     }
 }

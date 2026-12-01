@@ -8,7 +8,7 @@ updated: {{date}}
 
 # Reference
 
-Looking something up? Here are the vocabulary, the how-tos, where things live and the platform the team builds on. Not here: the rules a review checks a change against → [[Rules]]; whether a feature is built → `Current/Feature-Status.md`.
+Looking something up? Here are the vocabulary, the how-tos, where things live and the platform the team builds on. Not here: the rules a review checks a change against → [[000 Rules|Rules]]; whether a feature is built → `Current/Feature-Status.md`.
 
 [[#Pages]] · [[#Belongs Here]]
 

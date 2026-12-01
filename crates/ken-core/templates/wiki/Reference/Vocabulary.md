@@ -10,9 +10,9 @@ sources:
 
 # Vocabulary
 
-Searched and found nothing? You may have used a different word from the code or the platform. Here are the words where a search misses: our word and the code's or the platform's word differ, one word means two things, or a name changed. Search tries these words too, so add a row when a search missed because of a word.
+Searched and found nothing? You may have used a different word from the code or the platform. Here are the words where a search misses: our word and the code's or the platform's word differ, one word means two things, or a name changed. Search tries these words too, so add a row when a search missed because of a word. The page also holds the words the team avoids, beside the word it settled on, so a ticket and a page use the same one.
 
-[[#Words That Differ]] · [[#Words With Two Meanings]] · [[#Renames]]
+[[#Words That Differ]] · [[#Words With Two Meanings]] · [[#Words to Avoid]] · [[#Renames]]
 
 ## Words That Differ
 
@@ -25,6 +25,12 @@ Searched and found nothing? You may have used a different word from the code or 
 | word | meaning here | other meaning | shown in |
 |---|---|---|---|
 | {{word}} | {{what it means in this product}} | {{what it means in the platform, or in another part of the product}} | {{repo:path:line}} |
+
+## Words to Avoid
+
+| say | avoid | why |
+|---|---|---|
+| {{the word the team settled on}} | {{the words that drift in for the same thing}} | {{what the avoided word gets wrong, or what else it means here}} |
 
 ## Renames
 

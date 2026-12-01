@@ -722,7 +722,7 @@ mod tests {
         let dir = parent.path().join("Realms-Wiki");
         let row = create_wiki(&dir, "Realms", &[], &[], "2026-10-06").unwrap();
         assert_eq!(row.kind, vec![RepoKind::Wiki]);
-        for f in ["tickets/README.md", "Decisions/DECISIONS.md", ".ken/knowledge.json", "Current/Project.md", "log.md"] {
+        for f in ["tickets/000 Tickets.md", "Decisions/DECISIONS.md", ".ken/knowledge.json", "Current/Project.md", "log.md"] {
             assert!(dir.join(f).exists(), "{f}");
         }
         let settings: serde_json::Value =

@@ -16,7 +16,8 @@ What does the team hold itself to? Each rule gets one page here, with the incide
 
 | rule | why |
 |---|---|
+| [[Shape and Naming]] | a folder nobody can read in order sends people, and agents, to text search |
 
 ## Belongs Here
 
-You write a rule from `Templates/Rule.md`, and its short form goes in `CLAUDE.md` too. When the two disagree, `CLAUDE.md` wins and the page gets fixed the same day. A repo with a component library keeps its rules on `Rules/Component-Library.md`, from `Templates/Component-Library.md`.
+You write a rule from `Templates/Rule.md`, and its short form goes in `CLAUDE.md` too. When the two disagree, `CLAUDE.md` wins and the page gets fixed the same day. A repo with a component library keeps its rules on `Rules/Component-Library.md`, from `Templates/Component-Library.md`, and a back-end service keeps its own on `Rules/Service.md`, from `Templates/Service.md`.

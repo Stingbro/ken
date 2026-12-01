@@ -467,6 +467,16 @@ The approach is **import, then remove.** The whole `knowledge-layer` feature set
   - Not changed: the bundled template still lays down `Index.md` pages. It follows when the kit's templates merge in Ways of Working, as one port.
   - Tests: ken-core 864 passed, 0 failed, 38 ignored (three new); ken-app 17 passed; vitest 822 passed in 67 files; `npm run check` 0 errors, 0 warnings. The compile check has one warning that was there before (`lint.rs`: `BTreeSet` is used only by a test). Not run: the app.
 
+- **The bundled template is the kit** (2026-11-30). Ways of Working PR 129, merged as `20987b4`; Chris said to port it after the merge.
+  - `crates/ken-core/templates/wiki` is that commit's `templates/wiki`, file for file: the `000 <folder name>.md` landing pages (the `Index.md` pages and `tickets/README.md` are gone), `SESSION-ZERO.md`, `Rules/Shape and Naming.md`, `Design/Systems/000 Systems.md`, the Service and System blanks, and `_tools/` (`wiki.py` and its README). `wikinew::TEMPLATE` lists them. `code/CLAUDE.md` is not touched.
+  - `SESSION-ZERO.md` is treated like `START-HERE.md`: never an orphan, never tagged, never moved by the wiki map, never edited by an ingest plan.
+  - `_tools/` is the library's own tools: the wiki map leaves it where it is, and an ingest plan never edits it.
+  - Set-up lays `_tools/` down byte for byte (`wikinew::fill`). `wiki.py` names `{{KEY}}`, `{{workspace_name}}` and `{{wiki_repo}}` in its own `init`, and filling them would have rewritten the script.
+  - A library laid down before this keeps its `Index.md` pages and `tickets/README.md`: set-up run again, the gap report and Add missing give it no second landing page beside them (`has_its_landing_page`). Its brief shows as out of date, as any change to the brief does.
+  - Found by the tests: the wiki map would have moved `_tools/README.md` into a section.
+  - Not built: Ken does not run `wiki.py` or session zero itself. They are files in the library for a person or an agent.
+  - Tests: ken-core 865 passed, 0 failed, 38 ignored (one new, four extended); ken-app 17 passed; ken-mcp 46 passed; the compile check has the one warning that was there before. Not run: the app, and the frontend suites (no frontend file changed).
+
 ## Decided by Chris, 2026-10-14
 
 Chris answered the open questions. Slice 15 builds the ones that change code; the rest stay as they are.

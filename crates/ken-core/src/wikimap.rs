@@ -81,11 +81,11 @@ const PLACES: &[(Section, &[&str])] = &[
 
 /// Pages at the wiki's top that stay where they are: the entry point, the
 /// brief, the log, a README. A landing page there stays too.
-const STAYS: &[&str] = &["start-here.md", "claude.md", "agents.md", "log.md", "readme.md"];
+const STAYS: &[&str] = &["start-here.md", "session-zero.md", "claude.md", "agents.md", "log.md", "readme.md"];
 
-/// Folders a wiki never maps: Ken's own, the templates, the tickets, a
-/// vault's settings.
-const SKIPPED_DIRS: &[&str] = &["templates", "tickets", ".ken", ".git", ".obsidian", "node_modules"];
+/// Folders a wiki never maps: Ken's own, the templates, the tickets, the
+/// library's own tools, a vault's settings.
+const SKIPPED_DIRS: &[&str] = &["templates", "tickets", "_tools", ".ken", ".git", ".obsidian", "node_modules"];
 
 fn is_page(rel: &str) -> bool {
     let l = rel.to_ascii_lowercase();
@@ -416,7 +416,7 @@ mod tests {
         assert!(!root.join("designs/payments.md").exists() && root.join("Design/payments.md").is_file());
         assert_eq!(fs::read_to_string(root.join("Reference/guide.md")).unwrap(), "# Guide\n\nRead [payments](../Design/payments.md).\n");
         assert_eq!(fs::read_to_string(root.join("Design/payments.md")).unwrap(), "# Payments\n\nSee [the guide](../Reference/guide.md).\n");
-        assert!(fs::read_to_string(root.join("Design/Index.md")).unwrap().contains("[[payments]]"));
+        assert!(fs::read_to_string(root.join("Design/000 Design.md")).unwrap().contains("[[payments]]"));
         assert!(fs::read_to_string(root.join("log.md")).unwrap().contains("] map | 2 pages moved into the sections"));
         assert!(applied.commit.is_some() || applied.commit_error.is_some());
     }

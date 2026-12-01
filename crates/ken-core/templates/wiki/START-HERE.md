@@ -28,16 +28,16 @@ Each repo sits beside this one under one parent folder, and that folder differs 
 
 ## Sections
 
-Every page has one home, and each section's index says what belongs there.
+Every page has one home, and each section's landing page says what belongs there.
 
 | section | holds |
 |---|---|
-| [[Rules]] | how we work and the conventions we hold ourselves to · binding |
+| [[000 Rules|Rules]] | how we work and the conventions we hold ourselves to · binding |
 | `Decisions/DECISIONS.md` | every ruling · binding until superseded |
-| [[Design]] | what we chose to build, and why we turned down the alternative |
-| [[Current]] | what's true now about the project · [[RAID]] holds its risks and issues |
-| [[Reference]] | the vocabulary, how-tos, where things live, the platform we build on |
-| [[Research]] | dated findings and the ingest inbox · evidence from its date |
+| [[000 Design|Design]] | what we chose to build, and why we turned down the alternative |
+| [[000 Current|Current]] | what's true now about the project · [[RAID]] holds its risks and issues |
+| [[000 Reference|Reference]] | the vocabulary, how-tos, where things live, the platform we build on |
+| [[000 Research|Research]] | dated findings and the ingest inbox · evidence from its date |
 | `tickets/` | the work in flight and the work done |
 
 ## Reading Order
@@ -47,4 +47,4 @@ Every page has one home, and each section's index says what belongs there.
 3. [[Vocabulary]] · the words where a search misses. Check it before you decide something doesn't exist.
 4. `Decisions/DECISIONS.md` · what's been decided.
 5. [[RAID]] · what might go wrong, and what's wrong now.
-6. [[Rules]] · how we work.
+6. [[000 Rules|Rules]] · how we work.

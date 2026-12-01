@@ -8,7 +8,7 @@ updated: {{date}}
 
 # Current
 
-Where does the project stand today? Each page says what's true now, and when that changes, someone rewrites it in place and never appends to it. Not here: what we chose to build and why → [[Design]]; a ruling → the decisions log; what was said in a meeting → [[Ingestion]].
+Where does the project stand today? Each page says what's true now, and when that changes, someone rewrites it in place and never appends to it. Not here: what we chose to build and why → [[000 Design|Design]]; a ruling → the decisions log; what was said in a meeting → [[000 Ingestion|Ingestion]].
 
 [[#Pages]] · [[#Belongs Here]]
 

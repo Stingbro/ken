@@ -12,7 +12,7 @@ sources:
 
 # {{Design Question}}
 
-Why does it work this way? Here's what we chose for {{the question}}, and why we turned down the alternatives. Not here: whether it's built → [[Feature Status]]; the rulings, in the words they were made in → the decisions log.
+Why does it work this way? Here's what we chose for {{the question}}, and why we turned down the alternatives. Not here: whether it's built → [[Feature-Status|Feature Status]]; the rulings, in the words they were made in → the decisions log.
 
 [[#Problem]] · [[#Choice]] · [[#Alternatives]] · [[#Rulings]]
 

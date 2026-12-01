@@ -12,9 +12,9 @@ sources:
 
 # Component Library
 
-Need a component for a screen? Check here whether a locked one already exists, and if it doesn't, how to add one. Here are the library's packages, its theming layers, the rules every component follows and the checklist that locks one. Not here: why a screen looks the way it does → its note on [[Design]]; the team's other rules → [[Rules]].
+Need a component for a screen? Check here whether a locked one already exists, and if it doesn't, how to add one. Here are the library's packages, its theming layers, the rules every component follows and the checklist that locks one. Not here: why a screen looks the way it does → its note on [[000 Design|Design]]; the team's other rules → [[000 Rules|Rules]].
 
-[[#Packages]] · [[#Theming]] · [[#Rules]] · [[#Workbench]] · [[#Lock Checklist]] · [[#Adding a Component]] · [[#Where Things Live]]
+[[#Packages]] · [[#Theming]] · [[#Rules]] · [[#Workbench]] · [[#Lock Checklist]] · [[#Behaviour Review]] · [[#Checks]] · [[#Adding a Component]] · [[#Data Layer]] · [[#Export]] · [[#Where Things Live]]
 
 ## Packages
 
@@ -64,7 +64,7 @@ Run it with `{{command}}`. {{The sidebar sections, the toolbar switches and the 
 
 ## Lock Checklist
 
-A component is locked when it meets every criterion in `{{path of the checklist}}`. The domain package builds only on locked primitives. A change to a component updates its row in the same PR, and G4 checks it at close-out.
+A component is locked when it meets every criterion in `{{path of the checklist}}`. The domain package builds only on locked primitives. A change to a component updates its row in the same PR, with a dated note, and G4 checks it at close-out. A locked row never goes back to todo.
 
 | criterion | what it requires |
 |---|---|
@@ -76,10 +76,35 @@ A component is locked when it meets every criterion in `{{path of the checklist}
 | model | model data in props checked against the schemas in development, for components that take model data |
 | server-safe | client-only where state, effects, context, refs or handlers need it |
 | link and image | links and images through the library's components, for components that render them |
-| stories | a story for every variant, size and state |
+| stories | a story for every variant, size and state, each one ending in the state its name describes |
 | keyboard | a play test for any keyboard behaviour the component adds |
 | accessibility | no WCAG 2.2 AA violations in any colourway, light or dark |
+| breakpoints | {{the four widths}}, with nothing scrolling sideways · the page's frame responds to the viewport · a part that can go in any column uses container queries |
+| behaviour | reviewed on the five angles by someone who didn't build it · each finding fixed with a test |
+| right to left | logical sides · arrows along the line mirrored · arrow keys along a row swapped · {{where a side is physical}} |
 | {{a criterion this library adds}} | {{what it requires}} |
+
+## Behaviour Review
+
+Before a component locks, someone who didn't build it reviews its behaviour on the five angles: every path to a callback, uneven and edge data, cross-field model checks, feature combinations, and a text alternative for anything that draws data. The builder reviews its own work first and labels it as its own. Then the reviewer reads the code cold. Each finding is shown happening before anyone fixes it, and the worst comes first. Each fix comes with a test that checks where the result lands. Each judgement call goes in the checklist note.
+
+| pattern | the rule here |
+|---|---|
+| {{a defect these reviews keep finding}} | {{the rule that prevents it}} |
+
+## Checks
+
+| check | what it catches | how it runs here |
+|---|---|---|
+| types and lint | a prop with a loose type · an `any` | `{{command}}` |
+| unit tests | a broken rule in shared logic | `{{command}}` |
+| conformance test | a component whose source breaks a convention | `{{conformance command}}` |
+| play tests | keyboard handling or other added behaviour that doesn't work | {{the workbench · the story checker}} |
+| accessibility checker | a WCAG 2.2 AA violation | {{every story}} |
+| story checker | a page that scrolls sideways · a play that fails · an error in the console · a violation, at any width | `{{command}}`, against {{the static build}} |
+| lock checklist | a criterion not met yet | `{{path of the checklist}}` |
+| behaviour review | a component that doesn't do what its contract says, in ways no gate can see | a reviewer who didn't build it |
+| owner review | whether it looks right and behaves the way it should | the workbench · the recorded demo |
 
 ## Adding a Component
 
@@ -87,9 +112,30 @@ A component is locked when it meets every criterion in `{{path of the checklist}
 2. Apply the rules above.
 3. Move the strings to the catalog, under the package's root.
 4. {{Domain package only: take model types.}}
-5. Write the stories in the workbench, importing the package entry.
-6. Update the checklist row.
-7. Run `{{tests}}`, the typecheck and lint, and check the accessibility panel across colourways. Then record the demo with `{{demo command}}`.
+5. Write the stories in the workbench, importing the package entry. Each story ends in the state its name describes.
+6. Have its behaviour reviewed by someone who didn't build it, and fix each finding with a test.
+7. Update the checklist row, with a note for each judgement call.
+8. Run `{{tests}}`, the typecheck and lint, and check the accessibility panel across colourways. Then record the demo with `{{demo command}}`.
+
+## Data Layer
+
+Components never fetch. The app's data layer does, and it keeps these rules. The back end's half of each contract is on [[Service]].
+
+| rule | how it's done here |
+|---|---|
+| one typed transport | {{where it lives · where the API's base address is set}} |
+| a generated client | {{the generator and its pinned version}} |
+| outside data parsed at the boundary | {{the schemas used}} |
+| one query-key factory | {{where it lives}} |
+| one hook per mutation | {{where the hooks live}} |
+| server state kept apart from unsaved edits | {{how a conflict keeps the person's work}} |
+| live events as one typed union | {{where the union lives}} |
+| caches follow who's signed in | {{when they're cleared}} |
+| sign-in behind one adapter | {{the adapter}} |
+
+## Export
+
+A project that builds on the library gets a copy of its own to keep. The export is cut from a commit and pins every dependency. It's checked from a clean install, and its docs give each component's state and the commit it was checked at. Run it with `{{export command}}`. When the library changes, export it again and send the project the difference.
 
 ## Where Things Live
 
@@ -103,3 +149,4 @@ A component is locked when it meets every criterion in `{{path of the checklist}
 | `{{path}}` | {{the stories}} |
 | `{{path}}` | {{the lock checklist}} |
 | `{{path}}` | {{the recorded demos}} |
+| `{{path}}` | {{the app's data layer: transport · client · query keys · mutation hooks}} |

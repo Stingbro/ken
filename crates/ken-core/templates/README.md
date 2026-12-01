@@ -4,6 +4,8 @@ What Ken lays down. `wiki/` is the knowledge base: one repo holding the library,
 
 The method these follow is the Knowledge page of Ways of Working (`docs/manual/docs-system.html`); this folder is the one copy of the templates, and the method links here.
 
+`wiki/` is the Ways of Working starter kit as merged there on 2026-11-30 (`20987b4`), file for file. Each folder opens with a landing page named `000 <folder name>.md`. `SESSION-ZERO.md` is the first hour with an agent on a blank library. `_tools/wiki.py` reads the library from a shell with no index, so the same library works where Ken is not installed. `Rules/Shape and Naming.md` holds the naming rule.
+
 ## What Ken Fills
 
 At set-up Ken fills `{{workspace_name}}`, `{{wiki_repo}}`, `{{KEY}}`, the repo table on Start Here, the repos in `.ken/knowledge.json`, and every `updated:` date. The blanks in `Templates/` keep their placeholders: a page is copied from one when something writes it, so no page ships that only holds placeholders.
