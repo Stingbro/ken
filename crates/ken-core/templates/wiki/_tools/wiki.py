@@ -1247,7 +1247,7 @@ def cmd_check(w, a):
     claimed = sorted(((len(set(v)), k) for k, v in w.names.items() if len(set(v)) > 1 and k not in LANDING_STEMS and "{{" not in k), reverse=True)
     findings["names claimed by more than one page"] = [f"{n:3d}x  {k}" for n, k in claimed]
 
-    versions = [p for p in w.pages if not w.is_ticket(p) and re.search(r"(?:[ _-][vVrR]\d+(?:\.\d+)?|[ _-]\d{1,2})$", os.path.basename(p)[:-3]) and not re.search(r"\d{4}-\d{2}-\d{2}$", p[:-3])]
+    versions = [p for p in w.pages if not w.is_ticket(p) and re.search(r"(?:[ _-][vVrR]\d+(?:\.\d+)?|[ _-]\d{1,2})$", os.path.basename(p)[:-3]) and not re.search(r"\d{4}-\d{2}(?:-\d{2})?$", p[:-3])]
     findings["page names ending in a version (v2, R3, -2)"] = versions
 
     odd = collections.Counter()

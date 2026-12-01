@@ -482,6 +482,10 @@ The approach is **import, then remove.** The whole `knowledge-layer` feature set
   - Not built: Ken does not walk a ticket's reading list. `_tools/wiki.py reading <id>` does, from a shell.
   - Tests: ken-core 865 passed, 0 failed, 38 ignored; ken-app 17 passed; ken-mcp 46 passed. Not run: the app.
 
+- **`wiki.py check` and month names** (2026-12-01). Ways of Working PR 132; Chris said to fix it.
+  - `_tools/wiki.py` is that PR's file. `check` no longer lists a page whose name ends in a month (`Findings 2026-12.md`) as a version. One line differs from the copy before it.
+  - Tests: ken-core 865 passed, 0 failed, 38 ignored; the compile check has the one warning that was there before. Not run: ken-app, ken-mcp and the app (no Rust file changed).
+
 ## Decided by Chris, 2026-10-14
 
 Chris answered the open questions. Slice 15 builds the ones that change code; the rest stay as they are.
