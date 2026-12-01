@@ -456,7 +456,7 @@ The approach is **import, then remove.** The whole `knowledge-layer` feature set
 
 - **Landing pages by rule** (2026-11-30). Decision 2, for the Ways of Working kit (WoW PR 129), where a folder's landing page is `000 <folder name>.md`.
   - `landing.rs` holds the rule: a landing page is `Index.md`, or a page whose name begins `000 ` (`000 Design.md`). A folder with both is read by its `Index.md`.
-  - A new page still joins its section's landing page (`ingest::add_to_index`, through `landing::of_section`), now under either name. A link already there in a table cell's form (`[[Page\|Name]]`) counts as linking the page.
+  - A new page joins its own folder's landing page, else the nearest above it, up to its section's (`ingest::add_to_index`, through `landing::for_page`; Chris, 2026-11-30, and decision 2 says so now). A library with one `Index.md` per section behaves as before. A link already there in a table cell's form (`[[Page\|Name]]`) counts as linking the page.
   - Read by the rule where the code named `Index.md`:
     - `tickets/000 Tickets.md` is no ticket (`day::is_ticket_path`, `scan_tickets`).
     - A landing page is never an orphan (lint), never tagged with topics (graph), never made or edited by an ingest plan (`may_propose`), and never a source in `Raw/`.
@@ -465,7 +465,6 @@ The approach is **import, then remove.** The whole `knowledge-layer` feature set
   - A source dropped into `Raw/` under a landing page's name gets another: `Index (source).md` as before, `(source) 000 Notes.md` for the new form.
   - Links: `[[Page\|Name]]`, a table cell's link with its bar escaped, names `Page` (`links::extract`, and the editor's `resolveWikiLink`). `LINKS_VERSION` is 3, so every stored page's links are read again once on the next open.
   - Not changed: the bundled template still lays down `Index.md` pages. It follows when the kit's templates merge in Ways of Working, as one port.
-  - Open for Chris: a page deep in a folder that has its own landing page still joins the section's (decision 2's wording). Say so if it should join its own folder's.
   - Tests: ken-core 864 passed, 0 failed, 38 ignored (three new); ken-app 17 passed; vitest 822 passed in 67 files; `npm run check` 0 errors, 0 warnings. The compile check has one warning that was there before (`lint.rs`: `BTreeSet` is used only by a test). Not run: the app.
 
 ## Decided by Chris, 2026-10-14

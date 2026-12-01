@@ -2176,13 +2176,14 @@ fn cite_page(page: &str, note_stem: &str) -> String {
     }
 }
 
-/// Add a new page to its section's landing page with one line (decision 2):
-/// a row of the `## Pages` table there, else a list line at its end. The
-/// landing page is the section's `Index.md`, or its page named `000 …`
-/// ([`crate::landing::of_section`]). Returns its path when it changed; None
-/// when the section has none or it already links the page.
+/// Add a new page to its landing page with one line (decision 2): a row of
+/// the `## Pages` table there, else a list line at its end. The landing page
+/// is its own folder's, else the nearest above it, up to its section
+/// ([`crate::landing::for_page`]): an `Index.md`, or a page named `000 …`.
+/// Returns its path when it changed; None when there is none or it already
+/// links the page.
 pub fn add_to_index(root: &Path, page: &str, purpose: &str) -> Result<Option<String>> {
-    let Some(index) = crate::landing::of_section(root, page) else { return Ok(None) };
+    let Some(index) = crate::landing::for_page(root, page) else { return Ok(None) };
     let path = root.join(&index);
     let Ok(text) = fs::read_to_string(&path) else { return Ok(None) };
     let name = note_stem(page);
@@ -3349,15 +3350,17 @@ Ana: \"we ship on Friday\". Ben will fix the save bug.
         assert_eq!(fs::read_to_string(root.join("Design/Index.md")).unwrap(), "# Design\r\n\r\nNotes.\r\n\r\n- [[Saves]]: why regions\r\n");
         assert_eq!(add_to_index(root, "Current/Roadmap.md", "x").unwrap(), None, "no index, no line");
 
-        // The kit's landing pages: `000 <folder name>.md`.
+        // The kit's landing pages: `000 <folder name>.md`, and a folder's own
+        // before its section's.
         fs::create_dir_all(root.join("Rules/030 Forms")).unwrap();
         fs::write(root.join("Rules/000 Rules.md"), "# Rules\n\n## Pages\n\n| page | holds |\n|---|---|\n| [[010 Naming\\|Naming]] | how pages are named |\n").unwrap();
         fs::write(root.join("Rules/030 Forms/000 Forms.md"), "# Forms\n").unwrap();
         assert_eq!(add_to_index(root, "Rules/020 Review.md", "what a review checks").unwrap().as_deref(), Some("Rules/000 Rules.md"));
         assert!(fs::read_to_string(root.join("Rules/000 Rules.md")).unwrap().ends_with("| [[010 Naming\\|Naming]] | how pages are named |\n| [[020 Review]] | what a review checks |\n"));
         assert_eq!(add_to_index(root, "Rules/010 Naming.md", "again").unwrap(), None, "a table link with another name counts");
-        assert_eq!(add_to_index(root, "Rules/030 Forms/010 Web Form.md", "the fields").unwrap().as_deref(), Some("Rules/000 Rules.md"), "the section's, not the folder's");
-        assert_eq!(fs::read_to_string(root.join("Rules/030 Forms/000 Forms.md")).unwrap(), "# Forms\n");
+        assert_eq!(add_to_index(root, "Rules/030 Forms/010 Web Form.md", "the fields").unwrap().as_deref(), Some("Rules/030 Forms/000 Forms.md"), "its own folder's");
+        assert_eq!(fs::read_to_string(root.join("Rules/030 Forms/000 Forms.md")).unwrap(), "# Forms\n\n- [[010 Web Form]]: the fields\n");
+        assert_eq!(add_to_index(root, "Rules/030 Forms/000 Forms.md", "the forms").unwrap().as_deref(), Some("Rules/000 Rules.md"), "a landing page joins the one above");
         assert_eq!(add_to_index(root, "Rules/000 Rules.md", "the rules").unwrap(), None, "never itself");
 
         assert_eq!(append_log(root, "2026-09-24", "ingest", "Standup  -\n2026-09-24").unwrap(), LOG_PAGE);

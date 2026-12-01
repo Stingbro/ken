@@ -34,13 +34,22 @@ pub fn of_folder(root: &Path, dir: &str) -> Option<String> {
     names.into_iter().next().map(|n| format!("{dir}/{n}"))
 }
 
-/// The landing page of `page`'s section, its top folder (decision 2: one
-/// per section). None for a page at the root, a section with no landing
-/// page, and the section's landing page itself.
-pub fn of_section(root: &Path, page: &str) -> Option<String> {
+/// The landing page that lists `page` (decision 2): its own folder's, else
+/// the nearest above it, up to its section (the top folder). A landing page
+/// is listed by the one above its folder. None for a page at the root, and
+/// when no folder from the page's up to its section has one.
+pub fn for_page(root: &Path, page: &str) -> Option<String> {
     let page = page.replace('\\', "/");
-    let (section, _) = page.split_once('/')?;
-    of_folder(root, section).filter(|found| !found.eq_ignore_ascii_case(&page))
+    let (mut dir, name) = page.rsplit_once('/')?;
+    if is_landing_name(name) {
+        dir = dir.rsplit_once('/')?.0;
+    }
+    loop {
+        if let Some(found) = of_folder(root, dir) {
+            return Some(found);
+        }
+        dir = dir.rsplit_once('/')?.0;
+    }
 }
 
 #[cfg(test)]
@@ -60,10 +69,10 @@ mod tests {
     }
 
     #[test]
-    fn a_section_has_one_landing_page_under_either_name() {
+    fn a_page_is_listed_by_its_folders_landing_page_or_the_nearest_above() {
         let d = tempfile::tempdir().unwrap();
         let root = d.path();
-        for dir in ["Design/030 Forms", "Reference/Platform", "Rules", "Current"] {
+        for dir in ["Design/030 Forms/010 Fields", "Reference/Platform", "Rules", "Current"] {
             fs::create_dir_all(root.join(dir)).unwrap();
         }
         for page in ["Design/000 Design.md", "Design/030 Forms/000 Forms.md", "Reference/Index.md", "Rules/000 Rules.md", "Rules/Index.md", "000 Library.md"] {
@@ -75,12 +84,14 @@ mod tests {
         assert_eq!(of_folder(root, "Current"), None);
         assert_eq!(of_folder(root, "Nowhere"), None);
 
-        assert_eq!(of_section(root, "Design/Saves.md").as_deref(), Some("Design/000 Design.md"));
-        assert_eq!(of_section(root, "Design\\030 Forms\\020 Web Form.md").as_deref(), Some("Design/000 Design.md"), "the section's, however deep the page");
-        assert_eq!(of_section(root, "Design/030 Forms/000 Forms.md").as_deref(), Some("Design/000 Design.md"), "a folder's landing page is a page of its section");
-        assert_eq!(of_section(root, "Reference/Platform/Release-dates.md").as_deref(), Some("Reference/Index.md"));
-        assert_eq!(of_section(root, "Design/000 Design.md"), None, "never itself");
-        assert_eq!(of_section(root, "Current/Roadmap.md"), None, "never the root's");
-        assert_eq!(of_section(root, "START-HERE.md"), None);
+        assert_eq!(for_page(root, "Design/Saves.md").as_deref(), Some("Design/000 Design.md"));
+        assert_eq!(for_page(root, "Design\\030 Forms\\020 Web Form.md").as_deref(), Some("Design/030 Forms/000 Forms.md"), "its own folder's");
+        assert_eq!(for_page(root, "Design/030 Forms/010 Fields/010 Dates.md").as_deref(), Some("Design/030 Forms/000 Forms.md"), "the folder has none, so the nearest above");
+        assert_eq!(for_page(root, "Design/030 Forms/000 Forms.md").as_deref(), Some("Design/000 Design.md"), "a landing page joins the one above its folder");
+        assert_eq!(for_page(root, "Reference/Platform/Release-dates.md").as_deref(), Some("Reference/Index.md"));
+        assert_eq!(for_page(root, "Reference/Missing/Deep/Page.md").as_deref(), Some("Reference/Index.md"), "a folder not made yet");
+        assert_eq!(for_page(root, "Design/000 Design.md"), None, "never itself");
+        assert_eq!(for_page(root, "Current/Roadmap.md"), None, "never the root's");
+        assert_eq!(for_page(root, "START-HERE.md"), None);
     }
 }

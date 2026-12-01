@@ -51,8 +51,8 @@ On top of that base:
    - **Code repos.** Ken proposes a short pointer brief (where the knowledge base is, which tools to use) when a code repo is added; a person adds it; Ken never overwrites it.
    - **Rules removed:** "search three ways at once", "a ruling waits for its decider", "a page is done when something links to it", and the Wright lines (escalate, tickets).
 2. **Entry point and indexes: kept current, plus a log.**
-   - START-HERE and one index per section.
-   - Every page Ken writes is added to its section index, with one line, in the same change.
+   - START-HERE and one landing page per section, named `Index.md` or `000 <folder name>.md`. A folder inside a section may have its own.
+   - Every page Ken writes is added to its landing page, with one line, in the same change: its own folder's, else the nearest above it, up to its section's (Chris, 2026-11-30).
    - `log.md` gets one dated line per ingest, per lint pass when it acts (files or resolves a finding), and per drift run only when it changed a page: `## [YYYY-MM-DD] kind | title`.
 3. **Sections:**
    - Rules: binding, incl. team conventions, never restated from lint config.
@@ -93,7 +93,7 @@ On top of that base:
 9. **Inbox → note, automatic.**
    - Keep: the kind folders, transcription, failure handling, the 400k-character cap.
    - The "what the wiki says now" context comes from the real ranker on the source's title and key terms, not a word count.
-   - Each ingest updates the section indexes and `log.md`.
+   - Each ingest updates the landing pages and `log.md`.
 10. **Contradictions.**
     - A source is checked against the wiki, the decisions log, the tickets, and the code (through search and the code index).
     - Each contradiction becomes a tracked finding.
@@ -102,7 +102,7 @@ On top of that base:
     - **Flow:** plan, then edit, then apply or hold.
     - **Held for a person:** an edit changing more than a fifth of a page, a page changed during the run, a Rules page, and anything contradicting a ruling or code.
     - **Edits are section replacements, not whole pages.**
-    - **New pages** go into their section index and `log.md`.
+    - **New pages** go into their landing page (decision 2) and `log.md`.
     - **The new-page prompt belongs to ingest.**
     - **Cap:** about 10 updates and 10 new pages per source.
 12. **Git is the undo.**
