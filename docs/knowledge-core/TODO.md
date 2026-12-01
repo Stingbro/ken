@@ -477,6 +477,11 @@ The approach is **import, then remove.** The whole `knowledge-layer` feature set
   - Not built: Ken does not run `wiki.py` or session zero itself. They are files in the library for a person or an agent.
   - Tests: ken-core 865 passed, 0 failed, 38 ignored (one new, four extended); ken-app 17 passed; ken-mcp 46 passed; the compile check has the one warning that was there before. Not run: the app, and the frontend suites (no frontend file changed).
 
+- **The work-kind pages** (2026-11-30). Ways of Working PR 130, merged as `b78fd1e`; Chris said to merge it and port the pages.
+  - The template is that commit's `templates/wiki`, file for file. New: `Reference/Kinds/000 Kinds.md` (the pages every ticket reads, and the kinds) and the `Templates/Work-Kind.md` blank. Changed: the ticket blank (a `tags:` line that names kind pages, a Kickoff section with the nine headings, the merge note), the brief (Working a Ticket), and the Reference and Templates landing pages.
+  - Not built: Ken does not walk a ticket's reading list. `_tools/wiki.py reading <id>` does, from a shell.
+  - Tests: ken-core 865 passed, 0 failed, 38 ignored; ken-app 17 passed; ken-mcp 46 passed. Not run: the app.
+
 ## Decided by Chris, 2026-10-14
 
 Chris answered the open questions. Slice 15 builds the ones that change code; the rest stay as they are.

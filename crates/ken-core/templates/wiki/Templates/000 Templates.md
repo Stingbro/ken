@@ -24,6 +24,7 @@ Starting a new page? Here are the blanks you copy it from, and where each copy g
 | `Roadmap.md` | `Current/Roadmap.md` | library |
 | `Feature-Status.md` | `Current/Feature-Status.md` | code project |
 | `How-to.md` | `Reference/{{How to Do the Thing}}.md` | task or runbook |
+| `Work-Kind.md` | `Reference/Kinds/{{kind}}.md` | kind of work a ticket's tag names |
 | `Platform.md` | `Reference/Platform/{{Dependency}}.md` | dependency we build on |
 | `Finding.md` | `Research/Findings/{{date}}-{{question}}.md` | question a session answered |
 | `Ingested-note.md` | `Research/Ingestion/Ingested/{{Meetings, Recordings, Documents, Notes or Sessions}}/{{YYYY-MM}}/{{date}}-{{name}}.md` | source dropped in `Raw/` · Ken writes these |

@@ -17,6 +17,7 @@ Looking something up? Here are the vocabulary, the how-tos, where things live an
 | page | holds |
 |---|---|
 | [[Vocabulary]] | the words where a search misses: words that differ · words with two meanings · renames |
+| `Kinds/` | one page per kind of work, linking what a ticket of that kind reads before its kickoff · starts at [[000 Kinds\|Work Kinds]] |
 | `Platform/` | one page per dependency we build on, from `Templates/Platform.md` |
 
 ## Belongs Here

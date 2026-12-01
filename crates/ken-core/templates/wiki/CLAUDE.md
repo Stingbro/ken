@@ -15,7 +15,7 @@ A library kept for the project, beside the code. **The code is the truth about h
 | `Design/` | what we chose to build, and why we turned down the alternative · `Systems/`, one page per system a ticket can name |
 | `Current/` | what's true now: the project, the roadmap, feature status · rewritten in place, never appended to |
 | `Current/RAID.md` | the risks and issues, `## R-001 · date · title` then `status:`, `owner:` and `sources:` · an entry gets the next number, then its status changes in place |
-| `Reference/` | the vocabulary, how-tos, where things live · `Platform/`, one page per dependency we build on |
+| `Reference/` | the vocabulary, how-tos, where things live · `Kinds/`, what each kind of work reads · `Platform/`, one page per dependency we build on |
 | `Research/` | dated findings · `Ingestion/Raw/` is the inbox and `Ingestion/Ingested/` holds the notes · evidence from its date |
 | `tickets/` | the work in flight and the work done |
 | `Templates/` | the blanks a new page is copied from |
@@ -57,6 +57,12 @@ A source dropped in `Research/Ingestion/Raw/` becomes a dated note in `Ingested/
 - A ruling waits for one confirm into the decisions log, and a risk or issue for one confirm into `Current/RAID.md`. An action becomes a proposed ticket.
 - An edit that rewrites more than a fifth of a page, lands on a `Rules/` page, touches a page someone changed during the run, or contradicts a ruling or the code waits for a person.
 - Each ingest is one commit in this repo with one line in `log.md`, so git can take it back.
+
+## Working a Ticket
+
+- **Walk the reading list first.** It's every page the ticket's links reach: the pages every ticket reads (`Reference/Kinds/000 Kinds.md`), its system page, a page for each kind of work in its tags, its parents and the pages its body links. Search comes after.
+- **The kickoff goes on the ticket under nine headings**, in the order `Templates/Ticket.md` gives. Its docs table has a row and a verdict for every page on the reading list.
+- **Whoever merges moves the ticket in the same pass:** its status, and a lane line saying what merged and what it still waits on.
 
 ## Keeping It True
 
